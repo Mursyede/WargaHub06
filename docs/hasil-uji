@@ -1,0 +1,67 @@
+# Hasil Uji WargaHub P06
+
+## Identitas dan lingkungan
+- Nama / NIM: [Ahmad Mursidi] / [240104040052]
+- Tanggal uji: 16-17 Desember 2026
+- Commit sumber: [hasil git rev-parse --short HEAD]
+- APK: app-debug.apk, 18.819.724 byte, build 17 Des 2026 09:03, SHA256 [salin dari SS-40]
+- Perangkat: emulator Medium Phone, Android 17 (API 37), orientasi portrait dan landscape
+- JDK: JBR 21.0.11, Gradle 8.13, AGP 8.13.1
+
+## Ringkasan uji otomatis
+| Jenis | Lingkungan | Hasil | Bukti |
+| --- | --- | --- | --- |
+| Unit test (Policy, validasi, verifier, Repository, UI Robolectric) | JVM dan Android simulasi di laptop | 15 test, 0 gagal | SS-05, SS-05b |
+| Test UI instrumentation (NavigationUiTest) | Emulator API 37 | 4 test, 0 gagal | SS-06 |
+| Lint | Android Gradle Plugin | 0 error, 46 warning | SS-07 |
+
+Catatan: warning lint bersifat versi dan kerapian (versi library, version catalog,
+resource tak terpakai); tidak ada temuan izin, aksesibilitas, atau keamanan.
+Build, JVM test, UI test otomatis, dan uji manual adalah bukti yang berbeda.
+
+## Matriks uji manual
+Data fiktif: Nadia (A-001 s.d. A-003), Raka (B-001), Petugas Demo.
+ID database 3, 4, 6, 7, 8 dibuat otomatis dan tidak dipakai ulang.
+
+| ID | Skenario | Hasil aktual | Status | Bukti |
+| --- | --- | --- | --- | --- |
+| M01 | Depan dan privasi | Teks batas simulasi tampil, tidak ada dialog izin | Lulus | SS-12, SS-13 |
+| M02 | Login salah | Pesan error netral, tidak masuk | Lulus | SS-14 |
+| M03 | Login benar (Nadia) | Beranda Nadia, empat tab tersedia | Lulus | SS-15 |
+| M04 | Navigasi empat tab | Semua tab dan dialog panduan berfungsi | Lulus | SS-17, SS-18 |
+| M05 | Awal kosong | "Belum ada laporan" dan tombol Tambah | Lulus | SS-16 |
+| M06 | Validasi | Pesan error per isian, data tidak bertambah | Lulus | SS-19 |
+| M07 | Tambah A-001 dan A-002 | Dua ID berbeda (3 dan 4) | Lulus | SS-20, SS-21 |
+| M08 | Cari dan filter | Hasil sesuai, reset tidak menghapus data | Lulus | SS-22 |
+| M09 | Ubah isi A-001 | ID dan waktu pembuatan tetap, deskripsi berubah | Lulus | SS-23, SS-24 |
+| M10 | Hapus lalu Batal | Dialog tampil, data tetap | Lulus | SS-25 |
+| M11 | Hapus lalu konfirmasi | A-002 hilang, A-003 dibuat | Lulus | SS-26 |
+| M12 | Akun warga lain | Raka tidak melihat laporan Nadia | Lulus | SS-27 |
+| M13 | Peran petugas | Semua laporan terbaca, tanpa tombol Tambah; penulisan isi ditolak di RepositoryTest | Lulus | SS-28, SS-05 |
+| M14 | Status | BARU, DIPROSES, SELESAI; tombol hilang setelah SELESAI | Lulus | SS-29 |
+| M15 | Pemilik setelah proses | Dapat membaca; ubah dan hapus tidak tersedia | Lulus | SS-30 |
+| M16 | Logout dan tombol Back | Graph terlindungi tidak terbuka tanpa sesi; tetap di halaman depan | Lulus | - |
+| M17 | Buka ulang (force stop) | Login ulang diperlukan; data, status, pengaturan pulih | Lulus | SS-31 |
+| M18 | Tema dan urutan | Pilihan tersimpan setelah buka ulang; urutan ID sesuai | Lulus | SS-31 |
+| M19 | Izin ditunda dan ditolak | Tidak dipaksa; laporan tetap berfungsi | Lulus | SS-32, SS-33 |
+| M20 | Izin diizinkan | Notifikasi umum tanpa isi laporan | Lulus | SS-34 |
+| M21 | Izin dicabut | Tidak crash, CRUD tetap berfungsi | Lulus | - |
+| M22 | API 26-32 | Perangkat tidak tersedia | Belum Diuji | - |
+| M23 | Rotasi dan keyboard | Isian tidak hilang, bidang terjangkau (landscape) | Lulus | SS-35 |
+| M24 | Ketukan berulang | Hanya satu laporan tersimpan | Lulus | - |
+| M25 | Akses ID tidak sah | Ditolak (ID -99 dan akun lain) pada RepositoryTest | Lulus | SS-05 |
+| M26 | Privasi | Manifest hanya POST_NOTIFICATIONS; log dan notifikasi tanpa data sensitif; isi file preferences tidak diperiksa langsung | Lulus (sebagian) | SS-36, SS-09, SS-34 |
+| M27 | Tanpa internet | Login, tab, dan CRUD tetap bekerja | Lulus | SS-37 |
+| M28 | Aksesibilitas | Font terbesar dan tema gelap terbaca; TalkBack belum diuji | Lulus (sebagian) | SS-38 |
+
+## Keputusan MVP
+- Build debug berhasil dari kode final, skema Room dihasilkan, APK dapat dipasang.
+- Alur halaman dan empat tab bekerja; tidak ada tombol placeholder.
+- Unit dan Repository test lulus (15); test UI dijalankan di emulator (4 lulus).
+- Hak akses negatif ditolak; logout, pencabutan izin, kondisi kosong, dan gagal ditangani.
+- Persistensi dibuktikan dengan laporan buatan pengguna.
+- Satu teman menyelesaikan tugas tambah-cari-rincian tanpa arahan dan tanpa kendala.
+- Satu temuan usability diperbaiki (lihat `docs/debugging.md`).
+
+Status: kandidat MVP. Batas yang belum diverifikasi: M22 (Android API 26-32) dan
+TalkBack pada M28. Dukungan API 26-32 tidak diklaim teruji.

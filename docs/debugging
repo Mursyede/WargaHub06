@@ -1,0 +1,57 @@
+# Catatan Debugging WargaHub P06
+
+Format tiap entri: langkah reproduksi, hasil diharapkan, hasil aktual, bukti aman,
+dugaan penyebab, pemeriksaan, perbaikan, hasil uji ulang.
+
+## 1. Eksperimen terkendali: batas judul validasi (bug sengaja)
+- Langkah reproduksi: batas minimum judul di `Models.kt` diubah dari `5..100` menjadi `4..100`,
+  lalu `testDebugUnitTest --tests "*PolicyAndValidationTest"` dijalankan.
+- Diharapkan: judul 4 karakter ditolak, test lulus.
+- Aktual: `validationBoundaries` GAGAL (`AssertionError` di `PolicyAndValidationTest.kt:40`).
+  5 test dijalankan, 1 gagal.
+- Bukti: SS-10.
+- Penyebab: batas minimum diubah sehingga judul "1234" dianggap valid.
+- Pemeriksaan: baris yang gagal menguji judul 4 karakter harus ditolak.
+- Perbaikan: batas dikembalikan ke `5..100`.
+- Uji ulang: BUILD SUCCESSFUL (SS-11); seluruh unit test tetap 15 lulus.
+
+## 2. Breakpoint dan Logcat
+- Breakpoint dipasang di `ReportRepository.save` pada `Policy.canCreate`.
+  Saat menyimpan laporan fiktif, nilai `id = 0` dan `u.role = WARGA` terbaca (SS-08).
+- Logcat dengan tag `WargaHubP06` menampilkan `SAVE_OK`, `ACTION_OK`, dan `AUTH_REJECTED`
+  tanpa kata sandi, email, atau isi laporan (SS-09).
+
+## 3. Temuan teknis: test UI emulator gagal pada Android 17
+- Langkah reproduksi: `connectedDebugAndroidTest` pada emulator API 37.
+- Diharapkan: 4 test lulus.
+- Aktual: 4 test gagal dalam kurang dari 1 detik (0% successful).
+- Bukti: SS-06a (laporan gagal beserta stack trace).
+- Pesan error pertama:
+  `NoSuchMethodException: android.hardware.input.InputManager.getInstance`
+  (dari `androidx.test.espresso.Espresso.onIdle`).
+- Dugaan penyebab: Espresso bawaan dependency Compose Test terlalu lama dan memanggil
+  method yang tidak ada pada Android versi baru.
+- Pemeriksaan: baris pertama stack trace menunjuk Espresso, bukan kode aplikasi.
+- Perbaikan: menambahkan `androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")`
+  di `app/build.gradle.kts`.
+- Uji ulang: 4 test, 0 gagal (SS-06). Dependency ini di luar daftar modul dan
+  hanya dipakai untuk test.
+
+## 4. Temuan usability: kategori tidak dapat dilepas
+- Penguji: satu teman, tanpa arahan, tugas tambah-cari-rincian. Hasil: selesai tanpa kendala.
+- Temuan (pengamatan sendiri saat uji M06, SS-19): kategori yang sudah dipilih tidak dapat dilepas;
+  mengetuk kategori yang sama tidak mengubah apa pun.
+- Dampak: pengguna yang salah memilih tidak dapat mengosongkan pilihan.
+- Perbaikan: `FormAndDetail.kt` diubah agar mengetuk kategori yang sedang terpilih
+  mengosongkannya; mengetuk kategori lain tetap memindahkan pilihan.
+- Bukti: SS-39 (sebelum), SS-39b (sesudah). Validasi tetap menolak kategori kosong.
+- Uji ulang: 15 unit test tetap lulus.
+
+## 5. Kesalahan penyusunan yang ditemui selama pengerjaan
+- Test gagal "No tests found": `PolicyAndValidationTest.kt` dan `NavigationUiTest.kt` salah folder
+  (`androidTest` dan `test` tertukar). Dipindahkan ke folder yang benar.
+- Build gagal "Unresolved reference Page/Action/ErrorText/InfoCard" dan "Syntax error"
+  pada `ReportRepository.kt`: file UI salah package, dan salinan kode terpotong.
+  Package dan isi file diperbaiki; build berhasil (SS-04).
+- Terminal memakai Java 25 padahal Gradle membutuhkan JDK 17 atau 21.
+  `JAVA_HOME` diarahkan ke JBR 21.0.11 (SS-01).

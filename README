@@ -1,0 +1,81 @@
+# WargaHub P06
+
+Aplikasi Android latihan (Praktikum Pemrograman Mobile, PTI23043) berupa simulasi
+pelaporan warga pada satu perangkat. Dibuat dengan Jetpack Compose dan Material Design 3.
+
+## Identitas
+- Nama / NIM: [Ahmad Mursidi] / [240104040052]
+- Praktikum: 06, WargaHub dengan Jetpack Compose
+- Dosen pengampu: Muhayat, M.IT
+- Tanggal pengumpulan: [21 Desember 2026]
+- Commit sumber: [hasil git rev-parse --short HEAD]
+- APK: app-debug.apk, versi 1.0, build 17 Desember 2026 09:03
+- SHA256 APK: [6B612C17A2CAC7BF49BA24806F030ED831688932C8679BD15C85CA7B2EB4C4E5]
+
+## Lingkungan
+| Komponen | Versi |
+| --- | --- |
+| Android Studio | Rabbit 1 (2026.2.1) |
+| JDK untuk Gradle | JBR 21.0.11 |
+| Gradle / AGP | 8.13 / 8.13.1 |
+| Kotlin / plugin Compose | 2.2.21 |
+| Compose BOM | 2025.10.01 |
+| Room | 3.0.3 (KSP 2.3.12) |
+| SDK | compileSdk 36, targetSdk 36, minSdk 26 |
+| Perangkat uji | Emulator Medium Phone, Android 17 (API 37) |
+
+Lokasi proyek: `C:\Users\USER\AndroidStudioProjects\WargaHubP06`
+
+## Cara build dan menjalankan
+1. Buka proyek di Android Studio, pastikan Gradle JDK versi 21, lalu Sync.
+2. Build: `.\gradlew.bat assembleDebug`
+3. APK ada di `app/build/outputs/apk/debug/app-debug.apk`.
+4. Jalankan dari Android Studio (Run) pada emulator atau HP.
+5. Unit test: `.\gradlew.bat testDebugUnitTest`
+6. Test emulator: `.\gradlew.bat connectedDebugAndroidTest`
+7. Lint: `.\gradlew.bat lintDebug`
+
+## Akun demo
+Kata sandi ketiga akun: `Warga#062026`. Ini data fixture latihan, bukan akun produksi.
+
+| Email | Nama / peran |
+| --- | --- |
+| nadia@demo.local | Nadia / WARGA |
+| raka@demo.local | Raka / WARGA |
+| petugas@demo.local | Petugas Demo / PETUGAS |
+
+## Fitur
+- Halaman depan dengan dialog privasi, lalu login lokal.
+- Empat tab: Beranda, Laporan, Layanan, Akun.
+- Laporan: tambah, ubah, hapus, cari judul atau lokasi, filter status, rincian.
+- Warga hanya membaca laporan sendiri dan hanya dapat mengubah atau menghapus laporan berstatus BARU.
+- Petugas membaca semua laporan dan menaikkan status BARU, DIPROSES, SELESAI (tidak mundur).
+- Pengaturan tema gelap dan urutan, disimpan lokal.
+- Notifikasi bukti simpan (opsional); izin diminta setelah pengguna memilih fitur di tab Akun.
+- Logout mengakhiri sesi; laporan tidak dihapus.
+
+## Arsitektur
+Compose (layar) -> ViewModel -> Repository -> DAO -> Room (SQLite).
+
+- `domain`: model, validasi, dan `Policy` (aturan hak akses, dapat diuji tanpa UI).
+- `security`: `DemoAccounts` (verifier PBKDF2), `AuthRepository` (sesi hanya di memori).
+- `data`: entity, DAO, database Room, `ReportRepository` (memeriksa sesi, pemilik, peran, dan status), `Preferences`.
+- `platform`: `Notifier`.
+- `ui`: ViewModel, komponen bersama, layar, navigasi. `ui/theme`: tema Material 3.
+
+Hak akses diperiksa di Repository, bukan hanya dengan menyembunyikan tombol.
+
+## Lingkup dan keterbatasan
+- Demonstrator lokal satu perangkat; tidak terhubung ke server atau layanan kelurahan.
+- Akun dan otorisasi lokal bukan rancangan autentikasi produksi.
+- Penyimpanan privat bukan enkripsi database.
+- Tidak ada registrasi, reset sandi, sinkronisasi, kamera, lokasi, atau INTERNET di Manifest.
+- Belum diuji: M22 (API 26-32, tidak tersedia perangkatnya) dan TalkBack pada M28.
+- Perubahan di luar modul: ditambahkan dependency test `espresso-core:3.7.0` karena
+  Espresso bawaan gagal pada Android 17 (lihat `docs/debugging.md`).
+- Perbaikan usability: pilihan kategori pada form dapat dilepas dengan mengetuk ulang.
+
+## Dokumen
+- `docs/hasil-uji.md`: matriks uji M01-M28 dan ringkasan test otomatis.
+- `docs/debugging.md`: catatan bug dan perbaikan.
+- `screenshots/`: bukti layar.
